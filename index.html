@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>IMH Safe Check &amp; JSA — Hotmelt System Service</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Barlow:wght@400;500;600&display=swap');
+
+  :root {
+    --navy: #1a3a5c;
+    --navy-light: #224a75;
+    --orange: #e07b00;
+    --orange-light: #ff9a1f;
+    --blue-tint: #e8f0f7;
+    --orange-tint: #fff3e0;
+    --grey-border: #d0d8e0;
+    --grey-text: #4a5568;
+    --grey-mid: #6b7a8d;
+    --white: #ffffff;
+    --green: #27ae60;
+    --red: #c0392b;
+    --amber: #e07b00;
+    --bg: #f0f4f8;
+    --row-alt: #f5f8fb;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Barlow', sans-serif;
+    background: var(--bg);
+    color: var(--grey-text);
+    font-size: 15px;
+    line-height: 1.4;
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--navy);
+    padding: 0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.25);
+  }
+  .header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px 10px;
+  }
+  .header-title { color: var(--white); }
+  .header-title h1 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 800;
+    font-size: 22px;
+    letter-spacing: 0.5px;
+    line-height: 1;
+  }
+  .header-title p {
+    font-size: 11px;
+    color: #a0b8cc;
+    margin-top: 2px;
+    font-weight: 500;
+    letter-spacing: 0.3px;
+  }
+  .header-logo {
+    text-align: right;
+  }
+  .header-logo .logo-imh {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 800;
+    font-size: 28px;
+    color: var(--orange);
+    letter-spacing: 2px;
+    line-height: 1;
+  }
+  .header-logo .logo-sub {
+    font-size: 9px;
+    color: #6a8aaa;
+    letter-spacing: 3px;
+    display: block;
+    margin-top: 1px;
+  }
+  .header-stripe {
+    height: 4px;
+    background: linear-gradient(90deg, var(--orange), var(--orange-light));
+  }
+
+  /* ── MAIN CONTAINER ── */
+  main {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 16px 12px 40px;
+  }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--white);
+    border-radius: 12px;
+    box-shadow: 0 1px 4px rgba(26,58,92,0.08), 0 4px 16px rgba(26,58,92,0.05);
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+  .card-header {
+    background: var(--navy);
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-header h2 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--white);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .card-header .step-badge {
+    background: var(--orange);
+    color: white;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 20px;
+    letter-spacing: 0.5px;
+  }
+  .card-body { padding: 14px 16px; }
+
+  /* ── JOB DETAILS ── */
+  .job-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .job-grid .full { grid-column: 1 / -1; }
+  .field-group label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--navy);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+  }
+  .field-group input,
+  .field-group textarea,
+  .field-group select {
+    width: 100%;
+    border: 1.5px solid var(--grey-border);
+    border-radius: 7px;
+    padding: 9px 11px;
+    font-family: 'Barlow', sans-serif;
+    font-size: 15px;
+    color: var(--navy);
+    background: var(--white);
+    -webkit-appearance: none;
+    appearance: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    outline: none;
+  }
+  .field-group input:focus,
+  .field-group textarea:focus,
+  .field-group select:focus {
+    border-color: var(--navy);
+    box-shadow: 0 0 0 3px rgba(26,58,92,0.1);
+  }
+  .field-group textarea { resize: vertical; min-height: 80px; }
+
+  /* ── CHECKLIST ── */
+  .legend-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 16px;
+    background: var(--blue-tint);
+    border-bottom: 1px solid var(--grey-border);
+    flex-wrap: wrap;
+  }
+  .legend-row span {
+    font-size: 11px;
+    color: var(--grey-mid);
+    font-weight: 600;
+    letter-spacing: 0.3px;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    color: var(--grey-text);
+    font-weight: 500;
+  }
+  .legend-dot {
+    width: 20px; height: 20px;
+    border-radius: 5px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700;
+  }
+  .dot-tick { background: #e6f9ef; color: var(--green); border: 1.5px solid var(--green); }
+  .dot-cross { background: #fdecea; color: var(--red); border: 1.5px solid var(--red); }
+  .dot-na { background: #f0f0f0; color: #888; border: 1.5px solid #bbb; }
+
+  .checklist-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 11px 16px;
+    border-bottom: 1px solid var(--grey-border);
+    transition: background 0.1s;
+  }
+  .checklist-item:last-child { border-bottom: none; }
+  .checklist-item:nth-child(odd) { background: var(--row-alt); }
+  .checklist-item:nth-child(even) { background: var(--white); }
+
+  .item-num {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    color: var(--navy);
+    min-width: 22px;
+    padding-top: 2px;
+    text-align: right;
+  }
+  .item-content { flex: 1; }
+  .item-text {
+    font-size: 14px;
+    color: var(--grey-text);
+    font-weight: 500;
+    padding-top: 2px;
+    line-height: 1.35;
+  }
+
+  /* pump pressure inline field */
+  .pump-field {
+    margin-top: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--blue-tint);
+    border: 1.5px solid var(--grey-border);
+    border-radius: 7px;
+    padding: 7px 10px;
+  }
+  .pump-field label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--navy);
+    white-space: nowrap;
+  }
+  .pump-field input {
+    flex: 1;
+    border: none;
+    background: transparent;
+    font-family: 'Barlow', sans-serif;
+    font-size: 15px;
+    color: var(--navy);
+    font-weight: 600;
+    outline: none;
+    min-width: 0;
+  }
+  .pump-field .unit {
+    font-size: 11px;
+    color: var(--grey-mid);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  /* status select */
+  .status-select {
+    min-width: 82px;
+    border: 1.5px solid var(--grey-border);
+    border-radius: 7px;
+    padding: 7px 8px;
+    font-family: 'Barlow', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--grey-mid);
+    background: var(--white);
+    -webkit-appearance: none;
+    appearance: none;
+    text-align: center;
+    cursor: pointer;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s, background 0.15s, color 0.15s;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%236b7a8d'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 7px center;
+    padding-right: 22px;
+  }
+  .status-select:focus {
+    border-color: var(--navy);
+    box-shadow: 0 0 0 3px rgba(26,58,92,0.1);
+  }
+  .status-select.s-tick {
+    background-color: #e6f9ef;
+    border-color: var(--green);
+    color: var(--green);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%2327ae60'/%3E%3C/svg%3E");
+  }
+  .status-select.s-cross {
+    background-color: #fdecea;
+    border-color: var(--red);
+    color: var(--red);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23c0392b'/%3E%3C/svg%3E");
+  }
+  .status-select.s-na {
+    background-color: #f0f0f0;
+    border-color: #bbb;
+    color: #888;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23888'/%3E%3C/svg%3E");
+  }
+
+  /* ── JSA TABLE ── */
+  .jsa-row {
+    border-bottom: 1px solid var(--grey-border);
+    padding: 14px 16px;
+  }
+  .jsa-row:last-child { border-bottom: none; }
+  .jsa-row:nth-child(odd) { background: var(--row-alt); }
+  .jsa-row:nth-child(even) { background: var(--white); }
+
+  .jsa-hazard {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--navy);
+    margin-bottom: 6px;
+    line-height: 1.35;
+  }
+  .jsa-hazard-sub {
+    font-size: 12px;
+    color: var(--grey-mid);
+    font-weight: 400;
+    margin-top: 2px;
+  }
+  .jsa-controls {
+    font-size: 13px;
+    color: var(--grey-text);
+    margin: 8px 0;
+    padding-left: 12px;
+    border-left: 3px solid var(--blue-tint);
+    line-height: 1.5;
+  }
+  .jsa-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+  }
+  .risk-badge {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 11px;
+    letter-spacing: 1px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    color: white;
+    text-transform: uppercase;
+  }
+  .risk-high { background: var(--red); }
+  .risk-moderate { background: var(--amber); }
+  .risk-low { background: var(--green); }
+
+  .jsa-meta .arrow { color: var(--grey-border); font-size: 16px; }
+  .jsa-sign {
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .jsa-sign label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--navy);
+    white-space: nowrap;
+  }
+  .jsa-sign input {
+    flex: 1;
+    border: none;
+    border-bottom: 1.5px solid var(--grey-border);
+    border-radius: 0;
+    padding: 4px 2px;
+    font-family: 'Barlow', sans-serif;
+    font-size: 14px;
+    color: var(--navy);
+    background: transparent;
+    outline: none;
+    min-width: 0;
+  }
+  .jsa-sign input:focus { border-bottom-color: var(--navy); }
+
+  /* ── SIGNATURE PANEL ── */
+  .sig-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .sig-grid .full { grid-column: 1 / -1; }
+
+  /* ── SUBMIT / PRINT ── */
+  .action-bar {
+    display: flex;
+    gap: 10px;
+    padding: 14px 16px;
+    background: var(--blue-tint);
+    border-top: 1px solid var(--grey-border);
+    flex-wrap: wrap;
+  }
+  .btn {
+    flex: 1;
+    min-width: 120px;
+    padding: 13px 16px;
+    border: none;
+    border-radius: 9px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: transform 0.1s, box-shadow 0.1s;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary {
+    background: var(--navy);
+    color: white;
+    box-shadow: 0 2px 8px rgba(26,58,92,0.25);
+  }
+  .btn-secondary {
+    background: var(--orange);
+    color: white;
+    box-shadow: 0 2px 8px rgba(224,123,0,0.25);
+  }
+  .btn-clear {
+    background: transparent;
+    color: var(--grey-mid);
+    border: 1.5px solid var(--grey-border);
+    flex: 0;
+    min-width: auto;
+    padding: 13px 14px;
+  }
+
+  /* ── COMPLETION BAR ── */
+  .progress-wrap {
+    padding: 10px 16px;
+    background: var(--navy);
+  }
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 5px;
+    font-size: 11px;
+    color: #a0b8cc;
+    font-weight: 600;
+  }
+  .progress-track {
+    height: 6px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--orange), var(--orange-light));
+    border-radius: 3px;
+    transition: width 0.3s ease;
+    width: 0%;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    text-align: center;
+    padding: 20px 16px;
+    font-size: 11px;
+    color: var(--grey-mid);
+    letter-spacing: 0.3px;
+  }
+
+  @media print {
+    header { position: static; }
+    .btn { display: none; }
+    .action-bar { display: none; }
+    .progress-wrap { display: none; }
+    body { background: white; font-size: 12px; }
+    main { padding: 0; max-width: 100%; }
+    .card { box-shadow: none; border: 1px solid #ccc; margin-bottom: 8px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="header-title">
+      <h1>SAFE CHECK &amp; JSA</h1>
+      <p>IMH Engineering — Hotmelt System Service</p>
+    </div>
+    <div class="header-logo">
+      <div class="logo-imh">IMH</div>
+      <span class="logo-sub">ENGINEERING</span>
+    </div>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-label">
+      <span>COMPLETION</span>
+      <span id="progress-pct">0 / 35 items</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+  </div>
+  <div class="header-stripe"></div>
+</header>
+
+<main>
+
+  <!-- JOB DETAILS -->
+  <div class="card">
+    <div class="card-header">
+      <h2>Job Details</h2>
+    </div>
+    <div class="card-body">
+      <div class="job-grid">
+        <div class="field-group">
+          <label>Task / Job #</label>
+          <input type="text" id="job-task" placeholder="e.g. Scheduled service" inputmode="text">
+        </div>
+        <div class="field-group">
+          <label>Site and Line</label>
+          <input type="text" id="job-site" placeholder="Site name and line" inputmode="text">
+        </div>
+        <div class="field-group">
+          <label>Technician</label>
+          <input type="text" id="job-person" placeholder="Full name" inputmode="text">
+        </div>
+        <div class="field-group">
+          <label>Date</label>
+          <input type="date" id="job-date">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SAFE CHECK STEPS -->
+  <div class="card">
+    <div class="card-header">
+      <h2>Safe Check Steps</h2>
+      <span class="step-badge">35 items</span>
+    </div>
+    <div class="legend-row">
+      <span>SELECT:</span>
+      <div class="legend-item"><div class="legend-dot dot-tick">✓</div> Done</div>
+      <div class="legend-item"><div class="legend-dot dot-cross">✗</div> Not done</div>
+      <div class="legend-item"><div class="legend-dot dot-na">N/A</div> Not applicable</div>
+    </div>
+
+    <div id="checklist-container">
+      <!-- Items injected by JS -->
+    </div>
+
+    <div class="action-bar">
+      <button class="btn btn-clear" onclick="clearAll()" title="Clear all selections">↺ Clear All</button>
+    </div>
+  </div>
+
+  <!-- NOTES -->
+  <div class="card">
+    <div class="card-header">
+      <h2>Notes</h2>
+    </div>
+    <div class="card-body">
+      <div class="field-group">
+        <label>Service Notes</label>
+        <textarea id="notes" placeholder="Record any observations, findings, parts used, settings changed…" rows="5"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- JOB SAFETY ANALYSIS -->
+  <div class="card">
+    <div class="card-header">
+      <h2>Job Safety Analysis</h2>
+    </div>
+
+    <div id="jsa-container">
+      <!-- JSA rows injected by JS -->
+    </div>
+  </div>
+
+  <!-- SIGN OFF -->
+  <div class="card">
+    <div class="card-header">
+      <h2>Sign Off</h2>
+    </div>
+    <div class="card-body">
+      <div class="sig-grid">
+        <div class="field-group">
+          <label>Technician Name</label>
+          <input type="text" id="sig-tech-name" placeholder="Print name" inputmode="text">
+        </div>
+        <div class="field-group">
+          <label>Technician Signature</label>
+          <input type="text" id="sig-tech-sig" placeholder="Sign here">
+        </div>
+        <div class="field-group">
+          <label>Site Contact Name</label>
+          <input type="text" id="sig-site-name" placeholder="Print name" inputmode="text">
+        </div>
+        <div class="field-group">
+          <label>Site Contact Signature</label>
+          <input type="text" id="sig-site-sig" placeholder="Sign here">
+        </div>
+        <div class="field-group full">
+          <label>Date &amp; Time Completed</label>
+          <input type="datetime-local" id="sig-datetime">
+        </div>
+      </div>
+    </div>
+    <div class="action-bar">
+      <button class="btn btn-secondary" onclick="window.print()">🖨 Print / Save PDF</button>
+      <button class="btn btn-primary" onclick="saveData()">💾 Save to Device</button>
+    </div>
+  </div>
+
+</main>
+
+<footer>IMH Engineering &nbsp;|&nbsp; Safe Check &amp; JSA &nbsp;|&nbsp; Hotmelt System Service &nbsp;|&nbsp; Ver 24.3</footer>
+
+<script>
+const CHECKLIST = [
+  { num: 1,  text: 'Sign in and check with site contact.' },
+  { num: 2,  text: 'Complete site paperwork / JSA / Safe Check.' },
+  { num: 3,  text: 'Make sure you have correct PPE.' },
+  { num: 4,  text: 'Stick to walkways and watch out for traffic.' },
+  { num: 5,  text: 'Inspect equipment and work area.' },
+  { num: 6,  text: 'Check with others in area. Notify of your work.' },
+  { num: 7,  text: 'Is there an SOP for this task and is it up to date?' },
+  { num: 8,  text: 'Check safety functions, PRV, safety guards.' },
+  { num: 9,  text: 'Note pump pressure.', pump: true },
+  { num: 10, text: 'Are there any changes in settings compared to notes?' },
+  { num: 11, text: 'Relieve adhesive pressure, flush drain.' },
+  { num: 12, text: 'Check AutoFeeder for blockages, turn off.' },
+  { num: 13, text: 'Check condition of adhesive in tank, drain.' },
+  { num: 14, text: 'Check PRV — if leaks or adhesive in air line then service.' },
+  { num: 15, text: 'Inspect main filter, replace if dark or contaminated.' },
+  { num: 16, text: 'Clean around tank opening and cover.' },
+  { num: 17, text: 'Wipe/clean base of tank, flush with fresh adhesive.' },
+  { num: 18, text: 'Check operation of ILS post clean.' },
+  { num: 19, text: 'Inspect mounting of hoses.' },
+  { num: 20, text: 'Flush hoses.' },
+  { num: 21, text: 'Inspect applicators and mounting.' },
+  { num: 22, text: 'Inspect filters — if cannot be wiped clean then replace.' },
+  { num: 23, text: 'Clean applicators and nozzles.' },
+  { num: 24, text: 'Flush applicators and jetting elements.' },
+  { num: 25, text: 'Test adhesive jet.' },
+  { num: 26, text: 'Clean general area, forming bars and guides.' },
+  { num: 27, text: 'Return pump to set pressure. Reset other changes.' },
+  { num: 28, text: 'Turn AutoFeeder back on.' },
+  { num: 29, text: 'Run product. Check satisfactory with production.' },
+  { num: 30, text: 'Record notes and service details on MYOB.' },
+  { num: 31, text: 'Tidy work area and ask where to put any rubbish.' },
+  { num: 32, text: 'Confirm what state to leave system ON / OFF.' },
+  { num: 33, text: 'Discuss findings with site contact.' },
+  { num: 34, text: 'Sign out, sign off & return any paperwork.' },
+  { num: 35, text: 'Note any difficulties faced and discuss.' },
+];
+
+const JSA = [
+  {
+    title: 'Sign in and access site',
+    subs: 'Site specific hazards, slips and trips, forklifts and traffic.',
+    init: 'Moderate',
+    controls: 'Training — complete site induction.\nProcedures — sign in at front desk, meet site rep, stick to walkways, follow phone rules, watch for forklifts.\nPPE — hi-vis vest.',
+    resid: 'Low'
+  },
+  {
+    title: 'Open manual safety drain, drain tank',
+    subs: 'Adhesive at pressure. Hot equipment.',
+    init: 'Moderate',
+    controls: 'Relieve pressure before opening.\nPPE — safety glasses.\nPPE — heat-resistant gloves.',
+    resid: 'Low'
+  },
+  {
+    title: 'Service system, flush',
+    subs: 'Machinery pinch points. Slips and trips.',
+    init: 'High',
+    controls: 'Use safety guard interlocks. Isolate when required.\nLock out guard when working inside a guard.\nHousekeeping — maintain clear work area.',
+    resid: 'Low'
+  },
+  {
+    title: 'Test system ready for production',
+    subs: 'Hot adhesive. Moving machinery.',
+    init: 'Moderate',
+    controls: 'PPE — gloves and safety glasses.\nUse safety guard interlocks and isolate when required.',
+    resid: 'Low'
+  },
+  {
+    title: 'Leave site',
+    subs: 'Equipment status. Site hazards — forklifts and traffic.',
+    init: 'Moderate',
+    controls: 'Check with site contact — on/off/ready state of machine.\nSign out.\nStick to walkways, PPE — hi-vis.',
+    resid: 'Low'
+  },
+  {
+    title: 'Other / Additional hazards',
+    subs: '',
+    init: '',
+    controls: '',
+    resid: '',
+    editable: true
+  }
+];
+
+function riskClass(r) {
+  if (r === 'High') return 'risk-high';
+  if (r === 'Moderate') return 'risk-moderate';
+  if (r === 'Low') return 'risk-low';
+  return '';
+}
+
+// Build checklist
+const container = document.getElementById('checklist-container');
+CHECKLIST.forEach((item, idx) => {
+  const div = document.createElement('div');
+  div.className = 'checklist-item';
+  div.innerHTML = `
+    <div class="item-num">${item.num}</div>
+    <div class="item-content">
+      <div class="item-text">${item.text}</div>
+      ${item.pump ? `
+        <div class="pump-field">
+          <label for="pump-pressure">Pressure reading:</label>
+          <input type="text" id="pump-pressure" placeholder="Enter value" inputmode="decimal">
+          <span class="unit">bar</span>
+        </div>` : ''}
+    </div>
+    <select class="status-select" id="status-${item.num}" onchange="onStatusChange(this, ${item.num})">
+      <option value="">—</option>
+      <option value="tick">✓ Done</option>
+      <option value="cross">✗ Not done</option>
+      <option value="na">N/A</option>
+    </select>
+  `;
+  container.appendChild(div);
+});
+
+// Build JSA
+const jsaContainer = document.getElementById('jsa-container');
+JSA.forEach((row, i) => {
+  const div = document.createElement('div');
+  div.className = 'jsa-row';
+  const initBadge = row.init ? `<span class="risk-badge ${riskClass(row.init)}">${row.init} risk</span>` : '';
+  const arrowHtml = row.init && row.resid ? `<span class="arrow">→</span>` : '';
+  const residBadge = row.resid ? `<span class="risk-badge ${riskClass(row.resid)}">${row.resid} residual</span>` : '';
+  const controlsHtml = row.editable
+    ? `<div class="field-group" style="margin:8px 0"><label>Hazard description</label><textarea placeholder="Describe any additional hazard…" rows="2" style="font-size:14px"></textarea></div>
+       <div class="field-group"><label>Controls</label><textarea placeholder="Describe controls applied…" rows="2" style="font-size:14px"></textarea></div>`
+    : `<div class="jsa-controls">${row.controls.replace(/\n/g,'<br>')}</div>`;
+
+  div.innerHTML = `
+    <div class="jsa-hazard">${row.title}${row.subs ? `<div class="jsa-hazard-sub">${row.subs}</div>` : ''}</div>
+    ${controlsHtml}
+    <div class="jsa-meta">${initBadge}${arrowHtml}${residBadge}</div>
+    ${!row.editable ? `<div class="jsa-sign"><label>Acknowledged:</label><input type="text" placeholder="Initials / signature"></div>` : ''}
+  `;
+  jsaContainer.appendChild(div);
+});
+
+// Status change handler
+function onStatusChange(sel, num) {
+  sel.className = 'status-select';
+  if (sel.value === 'tick') sel.classList.add('s-tick');
+  else if (sel.value === 'cross') sel.classList.add('s-cross');
+  else if (sel.value === 'na') sel.classList.add('s-na');
+  updateProgress();
+}
+
+function updateProgress() {
+  const total = CHECKLIST.length;
+  let done = 0;
+  CHECKLIST.forEach(item => {
+    const sel = document.getElementById('status-' + item.num);
+    if (sel && sel.value !== '') done++;
+  });
+  const pct = Math.round((done / total) * 100);
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-pct').textContent = done + ' / ' + total + ' items';
+}
+
+function markAll(val) {
+  CHECKLIST.forEach(item => {
+    const sel = document.getElementById('status-' + item.num);
+    if (sel) {
+      sel.value = val;
+      onStatusChange(sel, item.num);
+    }
+  });
+}
+
+function clearAll() {
+  if (!confirm('Clear all checklist selections?')) return;
+  CHECKLIST.forEach(item => {
+    const sel = document.getElementById('status-' + item.num);
+    if (sel) { sel.value = ''; onStatusChange(sel, item.num); }
+  });
+}
+
+function saveData() {
+  const data = {
+    saved: new Date().toISOString(),
+    job: {
+      task: document.getElementById('job-task').value,
+      site: document.getElementById('job-site').value,
+      person: document.getElementById('job-person').value,
+      date: document.getElementById('job-date').value,
+    },
+    pump: document.getElementById('pump-pressure') ? document.getElementById('pump-pressure').value : '',
+    checklist: CHECKLIST.map(item => ({
+      num: item.num,
+      text: item.text,
+      status: document.getElementById('status-' + item.num).value
+    })),
+    notes: document.getElementById('notes').value,
+    signoff: {
+      techName: document.getElementById('sig-tech-name').value,
+      siteName: document.getElementById('sig-site-name').value,
+      datetime: document.getElementById('sig-datetime').value,
+    }
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  const dateStr = data.job.date || new Date().toISOString().slice(0,10);
+  const site = data.job.site ? data.job.site.replace(/\s+/g,'_') : 'site';
+  a.download = `IMH_SafeCheck_${site}_${dateStr}.json`;
+  a.click();
+}
+
+// Set today's date by default
+document.getElementById('job-date').value = new Date().toISOString().slice(0,10);
+</script>
+</body>
+</html>
